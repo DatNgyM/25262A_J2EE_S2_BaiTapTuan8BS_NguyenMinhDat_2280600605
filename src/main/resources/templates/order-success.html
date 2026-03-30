@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::main})}">
+<body>
+<main>
+    <!-- Câu 7: Trang xác nhận đặt hàng -->
+    <div class="text-center mb-4">
+        <div class="order-success-icon">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <h2 class="mt-2">Đặt hàng thành công!</h2>
+        <p class="text-muted">Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đã được ghi nhận.</p>
+    </div>
+
+    <!-- Thông tin đơn hàng -->
+    <div class="row mb-4">
+        <div class="col-md-6 offset-md-3">
+            <div class="filter-card">
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Mã đơn hàng</small>
+                        <p class="fw-bold fs-5 mb-0" th:text="'#' + ${order.id}"></p>
+                    </div>
+                    <div class="col-6 text-end">
+                        <small class="text-muted">Khách hàng</small>
+                        <p class="fw-bold mb-0" th:text="${order.username}"></p>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <small class="text-muted">Thời gian đặt hàng</small>
+                        <p class="mb-0" th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm:ss')}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chi tiết đơn hàng -->
+    <h5 class="mb-3"><i class="bi bi-list-ul"></i> Chi tiết đơn hàng</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="detail, stat : ${order.orderDetails}">
+                    <td th:text="${stat.index + 1}"></td>
+                    <td><strong th:text="${detail.productName}"></strong></td>
+                    <td th:text="${#numbers.formatDecimal(detail.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+                    <td th:text="${detail.quantity}"></td>
+                    <td>
+                        <strong th:text="${#numbers.formatDecimal(detail.subtotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></strong>
+                    </td>
+                </tr>
+                <!-- Tổng tiền -->
+                <tr class="total-row">
+                    <td colspan="4" class="text-end pe-3">
+                        <i class="bi bi-calculator"></i> <strong>TỔNG CỘNG:</strong>
+                    </td>
+                    <td>
+                        <span class="fs-5" style="color:#e74c3c;"
+                              th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="/products" class="btn btn-primary btn-lg">
+            <i class="bi bi-bag"></i> Tiếp tục mua sắm
+        </a>
+    </div>
+</main>
+</body>
+</html>

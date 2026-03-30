@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::main})}">
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-cart3"></i> Giỏ hàng của bạn</h2>
+        <a href="/products" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Tiếp tục mua sắm
+        </a>
+    </div>
+
+    <!-- Câu 6: Hiển thị giỏ hàng -->
+    <div th:if="${#lists.isEmpty(cartItems)}" class="text-center py-5">
+        <i class="bi bi-cart-x" style="font-size:4rem; color:#ccc;"></i>
+        <p class="mt-3 text-muted fs-5">Giỏ hàng trống!</p>
+        <a href="/products" class="btn btn-primary mt-2">
+            <i class="bi bi-bag"></i> Mua sắm ngay
+        </a>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(cartItems)}">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                        <th>Xóa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item, stat : ${cartItems}">
+                        <td th:text="${stat.index + 1}"></td>
+                        <td>
+                            <strong th:text="${item.productName}"></strong>
+                        </td>
+                        <td>
+                            <span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></span>
+                        </td>
+                        <td style="width: 160px;">
+                            <form th:action="@{/cart/update/{id}(id=${item.productId})}" method="post"
+                                  class="d-flex align-items-center gap-1">
+                                <input type="number" name="quantity" th:value="${item.quantity}"
+                                       min="1" max="99" class="form-control form-control-sm"
+                                       style="width:70px; border-radius:8px;">
+                                <button type="submit" class="btn btn-sm btn-primary" title="Cập nhật">
+                                    <i class="bi bi-check2"></i>
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <strong th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></strong>
+                        </td>
+                        <td>
+                            <a th:href="@{/cart/remove/{id}(id=${item.productId})}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Xóa sản phẩm này khỏi giỏ?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <!-- Tổng tiền -->
+                    <tr class="total-row">
+                        <td colspan="4" class="text-end pe-3">
+                            <i class="bi bi-receipt"></i> <strong>TỔNG CỘNG:</strong>
+                        </td>
+                        <td colspan="2">
+                            <span class="fs-5" style="color:#e74c3c;"
+                                  th:text="${#numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <a href="/cart/clear" class="btn btn-secondary"
+               onclick="return confirm('Xóa toàn bộ giỏ hàng?')">
+                <i class="bi bi-trash3"></i> Xóa tất cả
+            </a>
+
+            <!-- Câu 7: Nút Đặt hàng -->
+            <form th:action="@{/order/checkout}" method="post">
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="bi bi-bag-check"></i> Đặt hàng ngay
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>
